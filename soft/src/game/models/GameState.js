@@ -6,6 +6,9 @@ const npcData = require('../date/npcDate.js');
 
 class GameState {
   constructor() {
+    // プレイヤー基本情報
+    this.playerName = 'プレイヤー'; // デフォルト名
+    
     // プレイヤーステータス
     this.playerStats = {
       hp: 100,           // 体力
@@ -76,7 +79,7 @@ class GameState {
       npcEvents: true,          // NPC好感度イベント
       extendedItems: true,      // 追加アイテム
       extendedEnemies: true,    // 追加敵種類
-      playerChat: true,         // プレイヤー間チャット
+      playerChat: false,         // プレイヤー間チャット
       tutorialLogs: true,       // 操作説明ログ
       advancedBattle: true,     // 高度な戦闘システム
       randomEvents: true,       // ランダムイベント
@@ -285,6 +288,36 @@ class GameState {
     }
     
     return { compatible: true, needsUpgrade: saveMajor < currentMajor };
+  }
+
+  // プレイヤー名を設定
+  setPlayerName(name) {
+    if (typeof name !== 'string') {
+      console.warn('プレイヤー名は文字列である必要があります');
+      return false;
+    }
+    
+    // 名前の長さチェック（1-20文字）
+    if (name.length < 1 || name.length > 20) {
+      console.warn('プレイヤー名は1〜20文字である必要があります');
+      return false;
+    }
+    
+    // 不適切な文字列のチェック（基本的なフィルター）
+    const forbiddenWords = ['admin', 'system', 'null', 'undefined'];
+    if (forbiddenWords.some(word => name.toLowerCase().includes(word))) {
+      console.warn('使用できない名前です');
+      return false;
+    }
+    
+    this.playerName = name.trim();
+    console.log(`プレイヤー名を「${this.playerName}」に設定しました`);
+    return true;
+  }
+
+  // プレイヤー名を取得
+  getPlayerName() {
+    return this.playerName;
   }
 
   // 安全な機能有効化（段階的ロールアウト用）

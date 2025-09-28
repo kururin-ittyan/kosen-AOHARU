@@ -4,7 +4,7 @@ import React from 'react';
  * タイトル画面コンポーネント
  * 高専RPG「青春オーバードライブ」のタイトル画面
  */
-export default function TitleScreen({ onStart }) {
+export default function TitleScreen({ onStart, onPlayerNameSetup }) {
   return (
     <div style={{
       minHeight: '100vh',

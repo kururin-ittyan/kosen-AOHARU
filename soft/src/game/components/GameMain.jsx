@@ -10,6 +10,7 @@ import NPCStatus from './NPCStatus';
 import EventLog from './EventLog';
 import BattleSystem from './BattleSystem';
 import PlayerChat from './PlayerChat';
+import PlayerNameInput from './PlayerNameInput';
 import { getAllTutorialLogs } from '../data/tutorialLogs';
 
 export default function GameMain() {
@@ -34,6 +35,18 @@ export default function GameMain() {
     });
     return gs;
   });
+  
+  // プレイヤー名設定の確認
+  const [showNameInput, setShowNameInput] = useState(() => {
+    // ローカルストレージから名前設定完了フラグを確認
+    const nameCompleted = localStorage.getItem('playerNameCompleted');
+    return !nameCompleted; // 完了していない場合は名前入力画面を表示
+  });
+  
+  const [nameInputCompleted, setNameInputCompleted] = useState(() => {
+    return localStorage.getItem('playerNameCompleted') === 'true';
+  });
+  
   const [currentView, setCurrentView] = useState('status'); // status, action, npcs, log, shop, workspace
   const [actionMessage, setActionMessage] = useState('');
   const [eventLogs, setEventLogs] = useState([
@@ -270,6 +283,37 @@ export default function GameMain() {
     
     // 3秒後にメッセージをクリア
     setTimeout(() => setActionMessage(''), 3000);
+  };
+
+  // プレイヤー名設定処理
+  const handlePlayerNameSet = (name) => {
+    if (gameState.setPlayerName(name)) {
+      localStorage.setItem('playerNameCompleted', 'true');
+      setNameInputCompleted(true);
+      setShowNameInput(false);
+      
+      // オートセーブを実行
+      gameState.saveToLocalStorage('autosave');
+      
+      setEventLogs(prev => [...prev, {
+        id: Date.now(),
+        message: `ようこそ、${name}さん！高専生活の始まりです。`,
+        timestamp: Date.now()
+      }]);
+    }
+  };
+
+  // プレイヤー名設定をスキップ
+  const handlePlayerNameSkip = () => {
+    localStorage.setItem('playerNameCompleted', 'true');
+    setNameInputCompleted(true);
+    setShowNameInput(false);
+    
+    setEventLogs(prev => [...prev, {
+      id: Date.now(),
+      message: 'プレイヤーとして高専生活を始めましょう！',
+      timestamp: Date.now()
+    }]);
   };
 
   // 管理者認証処理
@@ -677,6 +721,16 @@ export default function GameMain() {
           </div>
         </div>
       </div>
+    );
+  }
+
+  // プレイヤー名入力画面を表示
+  if (showNameInput && !nameInputCompleted) {
+    return (
+      <PlayerNameInput 
+        onNameSet={handlePlayerNameSet}
+        onSkip={handlePlayerNameSkip}
+      />
     );
   }
 
